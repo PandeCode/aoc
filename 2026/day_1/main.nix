@@ -4,44 +4,47 @@ let
   lib =
     (import (fetchTarball "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst") { }).pkgs.lib;
 
-  isort = sort (p: q: p < q);
   imax = foldl' lib.max 0;
+  imin = foldl' lib.min 1000; # ids seem to be under this
 
   # impl
 
-  parseInput = a: isort (map lib.toInt (filter (a: a != "") (lib.flatten (split "\n" a))));
-
-  solve_1 =
+  parseInput = a: map lib.toInt (filter (a: a != "") (lib.flatten (split "\n" a)));
+  getCounts =
     ids:
-    let
-      counts = foldl' (
-        acc: cur:
-        let
-          c = toString cur;
-        in
-        acc // { ${c} = if acc ? ${c} then acc.${c} + 1 else 1; }
-      ) { } ids;
+    foldl' (
+      acc: cur:
+      let
+        c = toString cur;
+      in
+      acc // { ${c} = if acc ? ${c} then acc.${c} + 1 else 1; }
+    ) { } ids;
+  extractElementWithCount =
+    max_count: counts: elemAt (attrNames (lib.filterAttrs (_: v: v == max_count) counts)) 0;
+  removeElementWithCount = filtered: counts: lib.filterAttrs (k: _: k != filtered) counts;
 
-      getAt = max_count: counts: elemAt (attrNames (lib.filterAttrs (_: v: v == max_count) counts)) 0;
-      removeCount = filtered_max: counts: lib.filterAttrs (k: _: k != filtered_max) counts;
+  solve =
+    ids: relation:
+    let
+      counts = getCounts ids;
 
       # i dont like what i did here too
-      max_count_1 = imax (attrValues counts);
-      filtered_max_1 = getAt max_count_1 counts;
-      counts_1 = removeCount filtered_max_1 counts;
+      count_1 = relation (attrValues counts);
+      filtered_1 = extractElementWithCount count_1 counts;
+      counts_1 = removeElementWithCount filtered_1 counts;
 
-      max_count_2 = imax (attrValues counts_1);
-      filtered_max_2 = getAt max_count_2 counts_1;
-      counts_2 = removeCount filtered_max_2 counts_1;
+      count_2 = relation (attrValues counts_1);
+      filtered_2 = extractElementWithCount count_2 counts_1;
+      counts_2 = removeElementWithCount filtered_2 counts_1;
 
-      max_count_3 = imax (attrValues counts_2);
-      filtered_max_3 = getAt max_count_3 counts_2;
+      count_3 = relation (attrValues counts_2);
+      filtered_3 = extractElementWithCount count_3 counts_2;
 
-      most_common = jtrace (
+      most_common = (
         map lib.toInt [
-          filtered_max_1
-          filtered_max_2
-          filtered_max_3
+          filtered_1
+          filtered_2
+          filtered_3
         ]
       );
       solution = foldl' (a: b: a * b) 1 most_common;
@@ -49,4 +52,7 @@ let
     solution;
 in
 # solve_1 (readFile ./input.txt)
-solve_1 (parseInput (readFile ./input.txt))
+[
+  (solve (parseInput (readFile ./input.txt)) imax)
+  (solve (parseInput (readFile ./input.txt)) imin)
+]
