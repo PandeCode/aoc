@@ -1,5 +1,7 @@
 ./**/target
 ./**/zig-out
 ./**/.zig-cache
+./**/.racket
+./**/.direnv
 
 .direnv
