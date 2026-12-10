@@ -26,15 +26,13 @@
 
 (foldl (lambda (cur acc)
          (let (
-               [n (first acc)]
-               [c (second acc)]
-               [v cur])
+               [tape (if (= cur (first acc)) (g) (first acc))]
+               [distance_moved (second acc)]
+               [(third acc)]
+               [t (fourth acc)])
            (if
              (string=? c cur)
-             (list (+ n 1) c)
-             (list (+ n 1) (g)))))
-       (list 0 (g))
+             (list (+ n 1) (g) 0 (cons d t))
+             (list (+ n 1) (g) (+ d 1) t))))
+       (list 0 (g) 0 '())
        input)
-
-
-1
