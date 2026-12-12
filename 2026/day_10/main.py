@@ -30,7 +30,6 @@ def parse(input: str) -> list[list[Grid]]:
             subgrids = []
             continue
         subgrids.append(line)
-    print(subgrids)
     # megagrids.append(split_subgrids(subgrids)) # needed for the example ?
 
     return megagrids
@@ -71,7 +70,7 @@ def flatten(data):
         return (data,)
 
 
-def path_find(grid: Grid, src: Coord, dest: Coord):
+def path_len(grid: Grid, src: Coord, dest: Coord):
     """
     Looking at the input I don't think I will be hurt too much if I implement the dumbest thing
     DFS it is (If my Algorithms professor saw this I wouldn't blame him for failing me)
@@ -88,7 +87,7 @@ def path_find(grid: Grid, src: Coord, dest: Coord):
         found.append(cur)
 
         if grid[cur[0]][cur[1]] == "S":
-            return len(flatten(mcur)) / 2
+            return int(len(flatten(mcur)) / 2) - 1
 
         if e := up(cur, grid):
             if e and e[0] == "." or e[0] == "S":
@@ -140,9 +139,8 @@ def solve(data: str):
             src, dest = find_robot_and_dest(
                 grid
             )  # NOTE I think I might have got these in the wrong order, but the solution does not care
-            path = path_find(grid, src, dest)
-            print(src, dest, path)
-            s += path - 1
+            path = path_len(grid, src, dest)
+            s += path
 
         prod *= s
 
